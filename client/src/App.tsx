@@ -12,6 +12,7 @@ import VerifyEmailScreen from './pages/VerifyEmailScreen'
 import ShuttleScheduleScreen from './pages/ShuttleScheduleScreen'
 import SuggestRestaurantScreen from './pages/SuggestRestaurantScreen'
 import AdminScreen from './pages/AdminScreen'
+import InstallScreen from './pages/InstallScreen'
 import DetailOverlay from './components/DetailOverlay'
 import OfflineBanner from './components/OfflineBanner'
 
@@ -54,6 +55,7 @@ function App() {
         <Route path="/shuttles" element={<ShuttleScheduleScreen />} />
         <Route path="/suggest" element={<SuggestRestaurantScreen />} />
         <Route path="/admin" element={<AdminScreen />} />
+        <Route path="/install" element={<InstallScreen />} />
       </Routes>
 
       {backgroundLocation && (

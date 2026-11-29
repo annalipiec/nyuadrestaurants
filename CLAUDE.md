@@ -261,6 +261,13 @@ Installable PWA via `vite-plugin-pwa` in `client/vite.config.ts` (`registerType:
   Saved and the restaurant page when nothing is cached, and `apiErrorMessage()` turns network failures
   into an offline message for forms. Testing tip: Playwright's `context.setOffline()` does **not** stop
   service-worker fetches in Chromium — stop the servers too, or you'll get false passes.
+- **Install instructions**: `/install` (`InstallScreen`) — step-by-step for iPhone/iPad, Android and
+  computers, opening the section for the detected device first, plus a one-tap "Install AD Bites"
+  button when the browser fires `beforeinstallprompt` (Chrome/Edge/Samsung; never Safari).
+  `client/src/utils/install.ts` is imported from `main.tsx` so that event is captured before any
+  screen mounts. `InstallHint` card links there from Profile and (dismissible, remembered in
+  localStorage) the top of Explore; both hide when running installed (`display-mode: standalone`).
+  Headless Playwright never fires `beforeinstallprompt` — dispatch a fake one to test the button.
 - `devOptions.enabled: true` so the service worker can be exercised in `npm run dev`, not just in
   builds/previews.
 - Screens live in `src/pages/`; see "Routing" above for the current set and how they connect to the

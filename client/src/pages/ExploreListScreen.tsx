@@ -5,6 +5,7 @@ import { listRestaurants } from '../api/restaurants'
 import type { Restaurant } from '../api/types'
 import RestaurantRow from '../components/RestaurantRow'
 import LoadError from '../components/LoadError'
+import InstallHint from '../components/InstallHint'
 
 /** The "Explore" tab: search + list, no map — see CLAUDE.md routing notes. */
 export default function ExploreListScreen() {
@@ -32,6 +33,7 @@ export default function ExploreListScreen() {
   return (
     <div className="restaurant-list-screen">
       <h1 className="restaurant-list-screen__title">Find affordable eats</h1>
+      <InstallHint dismissible />
       <input
         className="restaurant-list-screen__search"
         type="text"

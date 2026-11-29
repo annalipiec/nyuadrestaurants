@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import './ProfileScreen.css'
 import { useAuth } from '../context/AuthContext'
 import { initials } from '../utils/initials'
+import InstallHint from '../components/InstallHint'
 import { listMySuggestions } from '../api/restaurants'
 import { listPendingRestaurants } from '../api/admin'
 import type { MySuggestion } from '../api/types'
@@ -39,6 +40,7 @@ export default function ProfileScreen() {
             Sign up
           </Link>
         </div>
+        <InstallHint />
       </div>
     )
   }
@@ -101,6 +103,8 @@ export default function ProfileScreen() {
           </ul>
         )}
       </section>
+
+      <InstallHint />
 
       <button type="button" className="profile-screen__logout" onClick={logout}>
         Log out
