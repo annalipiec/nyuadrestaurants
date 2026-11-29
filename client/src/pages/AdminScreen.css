@@ -66,6 +66,7 @@
 
 .admin-card__map-link {
   display: inline-flex;
+  margin-right: 1rem;
   align-items: center;
   min-height: var(--tap-target-min);
   font-size: 0.88rem;

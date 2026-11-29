@@ -59,3 +59,10 @@
   font-family: var(--font-sans);
   cursor: crosshair;
 }
+
+.suggest-field__textarea {
+  min-height: 88px;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  resize: vertical;
+}

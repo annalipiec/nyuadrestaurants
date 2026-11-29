@@ -524,3 +524,20 @@
   color: var(--color-accent);
   font-weight: 700;
 }
+
+.detail-screen__description {
+  margin: 0.5rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+/* Admins only (AD Bites team). */
+.detail-screen__edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}

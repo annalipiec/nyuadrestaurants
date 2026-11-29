@@ -48,8 +48,16 @@ server/   Express + SQLite API from an earlier iteration of this project
   `ADMIN_EMAILS` env var (comma-separated; `server/src/utils/admin.js`, `user.is_admin`); they get an
   email per suggestion and approve/reject at `/admin` (`AdminScreen`, `server/src/routes/admin.js` —
   reject deletes, and only pending rows can be deleted). Admins' own submissions go live immediately.
-  Server validation: Abu Dhabi bounding box, price 1–1000, case-insensitive duplicate names → 409,
-  max 5 pending per student.
+  Server validation (shared, `server/src/utils/restaurantInput.js`): Abu Dhabi bounding box, price
+  1–1000, case-insensitive duplicate names → 409; max 5 pending per student.
+- Editing restaurants (admins only): "✎ Edit restaurant" on the detail screen (and "Edit details
+  first" on pending suggestions) → `/restaurants/:id/edit` (`EditRestaurantScreen`), which reuses
+  `components/RestaurantForm.tsx` (the same form as `/suggest`, plus description + shuttle-stop picker
+  when given `stops`) → `PUT /api/admin/restaurants/:id` (full update; stop id or `"auto"` = nearest).
+  "Remove from AD Bites" → `DELETE /api/admin/restaurants/:id/remove`, which deletes the restaurant
+  **and its dishes, dish likes and tips explicitly in a transaction** — FK cascades are not relied on.
+  (`DELETE /api/admin/restaurants/:id` without `/remove` is the reject-a-pending-suggestion route.)
+  `description` is shown on the detail screen when set.
 - Tip "vibe tags": `NYUAD_PHRASE_GROUPS` in `server/src/constants.js` (26 tags in 5 groups; `GET /api/phrases`
   returns `groups` + flat `phrases`), rendered as `<optgroup>`s in the tip form. The server rejects tags
   not in the list — keep the original 8 strings verbatim so older tips still match.

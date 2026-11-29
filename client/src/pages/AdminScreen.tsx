@@ -84,6 +84,9 @@ export default function AdminScreen() {
               {r.submitted_by_email ? ` (${r.submitted_by_email})` : ''}
             </dd>
           </dl>
+          <Link className="admin-card__map-link" to={`/restaurants/${r.id}/edit`}>
+            ✎ Edit details first
+          </Link>
           <a
             className="admin-card__map-link"
             href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`}

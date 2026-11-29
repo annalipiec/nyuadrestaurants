@@ -363,6 +363,12 @@ export default function RestaurantDetailScreen({ embedded = false }: { embedded?
                 + Add a tag
               </button>
             </div>
+            {restaurant.description && <p className="detail-screen__description">{restaurant.description}</p>}
+            {user?.is_admin && (
+              <Link to={`/restaurants/${restaurant.id}/edit`} className="detail-screen__edit-link">
+                ✎ Edit restaurant
+              </Link>
+            )}
           </div>
           <button
             type="button"

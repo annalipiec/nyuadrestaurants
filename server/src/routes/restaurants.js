@@ -5,6 +5,7 @@ import { priceTierFor } from '../constants.js';
 import { nearestStop } from '../utils/geo.js';
 import { isAdminEmail } from '../utils/admin.js';
 import { notifyAdmins } from '../utils/email.js';
+import { validateRestaurantInput } from '../utils/restaurantInput.js';
 
 const router = Router();
 
@@ -107,47 +108,18 @@ router.get('/:id', optionalAuth, async (req, res) => {
 });
 
 const MAX_PENDING_PER_USER = 5;
-// Generous box around Abu Dhabi emirate — catches swapped lat/lng and pins in the sea off Africa.
-const ABU_DHABI_BOUNDS = { minLat: 22.5, maxLat: 25.5, minLng: 51.0, maxLng: 56.5 };
-
-function cleanText(value, max) {
-  const s = String(value ?? '').trim().replace(/\s+/g, ' ');
-  return s ? s.slice(0, max) : null;
-}
 
 // Students suggest restaurants here; they stay hidden (verified = 0) until an admin approves them.
 // Admins' own additions go live immediately.
 router.post('/', requireAuth, requireVerified, async (req, res) => {
-  const body = req.body || {};
-  const name = cleanText(body.name, 80);
-  const cuisine = cleanText(body.cuisine, 50);
-  const lat = Number(body.lat);
-  const lng = Number(body.lng);
-  const price = Number(body.avg_meal_price_aed);
-
-  if (!name || !cuisine) return res.status(400).json({ error: 'Name and cuisine are required.' });
-  if (
-    !Number.isFinite(lat) || !Number.isFinite(lng) ||
-    lat < ABU_DHABI_BOUNDS.minLat || lat > ABU_DHABI_BOUNDS.maxLat ||
-    lng < ABU_DHABI_BOUNDS.minLng || lng > ABU_DHABI_BOUNDS.maxLng
-  ) {
-    return res.status(400).json({ error: 'Pick the restaurant’s location on the map (it must be in Abu Dhabi).' });
-  }
-  if (!Number.isFinite(price) || price <= 0 || price > 1000) {
-    return res.status(400).json({ error: 'Average price per person must be between 1 and 1000 AED.' });
-  }
+  const checked = await validateRestaurantInput(req.body);
+  if (checked.error) return res.status(checked.status ?? 400).json({ error: checked.error });
+  const { name, cuisine, lat, lng, avg_meal_price_aed: price, description, happy_hour_info, getting_there_note } =
+    checked.value;
 
   const user = await db.get('SELECT id, name, email FROM users WHERE id = ?', req.user.id);
   const admin = isAdminEmail(user?.email);
 
-  const duplicate = await db.get('SELECT id, verified FROM restaurants WHERE lower(name) = lower(?)', name);
-  if (duplicate) {
-    return res.status(409).json({
-      error: duplicate.verified
-        ? 'That restaurant is already on AD Bites.'
-        : 'Someone already suggested that restaurant — it’s waiting for approval.',
-    });
-  }
   if (!admin) {
     const pending = (
       await db.get('SELECT COUNT(*) AS c FROM restaurants WHERE submitted_by = ? AND verified = 0', req.user.id)
@@ -172,9 +144,9 @@ router.post('/', requireAuth, requireVerified, async (req, res) => {
     lat,
     lng,
     price,
-    cleanText(body.description, 300),
-    cleanText(body.happy_hour_info, 120),
-    cleanText(body.getting_there_note, 120),
+    description,
+    happy_hour_info,
+    getting_there_note,
     closest?.id ?? null,
     req.user.id,
     admin ? 1 : 0
@@ -188,7 +160,7 @@ router.post('/', requireAuth, requireVerified, async (req, res) => {
         '',
         `${name} — ${cuisine}, about ${price} AED per person`,
         `Location: https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
-        cleanText(body.getting_there_note, 120) ? `Getting there: ${cleanText(body.getting_there_note, 120)}` : null,
+        getting_there_note ? `Getting there: ${getting_there_note}` : null,
         '',
         'Approve or reject it in the app: Profile → Review suggestions.',
       ]
