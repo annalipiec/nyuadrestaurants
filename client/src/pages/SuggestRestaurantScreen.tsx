@@ -163,7 +163,7 @@ export default function SuggestRestaurantScreen() {
 
           <div className="suggest-field">
             <span className="suggest-field__label">Location — tap the map to drop a pin</span>
-            <LocationPicker value={point} onChange={pickOnMap} />
+            <LocationPicker value={point} onChange={pickOnMap} cuisine={cuisine} name={name} />
             <input
               className="auth-form__input"
               placeholder="…or paste coordinates, e.g. 24.4888, 54.3608"

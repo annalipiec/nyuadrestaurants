@@ -154,7 +154,12 @@ nav), dimmed backdrop behind, the tab still fully mounted and interactive-state-
   the getting-there card) and `/shuttles` (`ShuttleScheduleScreen`, standalone route, no bottom nav).
 - `MapScreen.tsx` renders routes as solid `Polyline`s (skipping routes with no mapped stops) and stops as a distinct marker
   (`shuttleStopIcon.ts`, white circle + bus glyph) behind a checkbox toggle, bottom-left. Restaurant
-  pins (`restaurantMarkerIcon.ts`) render after them so they sit visually on top. Leaflet's popup
+  pins (`restaurantMarkerIcon.ts`) render after them so they sit visually on top. Restaurant pins are
+  **round country flags** picked from the cuisine (then the name) by `client/src/utils/cuisineFlag.ts`
+  (keyword stem → ISO code; first-listed cuisine wins, e.g. "Lebanese/Palestinian" → Lebanon); no
+  match → the plain purple teardrop. Flag SVGs come from the `flag-icons` package and only the codes
+  in that file's `import.meta.glob` brace list are bundled — add new codes to both lists. Flags are
+  `<img>`s, not CSS `url('…')`: Vite inlines small SVGs as data URIs with quotes that broke the CSS. Leaflet's popup
   bubble is themed via `.map-screen .leaflet-popup-content-wrapper` (it's hard-coded white otherwise,
   which made popup text invisible in dark mode), and popup text classes are prefixed with
   `.leaflet-popup-content` to beat Leaflet's own `p`/`a` styles.

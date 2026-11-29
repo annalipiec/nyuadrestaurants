@@ -81,7 +81,7 @@ export default function MapScreen() {
           ))}
 
         {restaurants.map((r) => (
-          <Marker key={r.id} position={[r.lat, r.lng]} icon={restaurantMarkerIcon(false)}>
+          <Marker key={r.id} position={[r.lat, r.lng]} icon={restaurantMarkerIcon(false, r.cuisine, r.name)}>
             <Popup>
               <div className="map-popup">
                 <p className="map-popup__name">{r.name}</p>

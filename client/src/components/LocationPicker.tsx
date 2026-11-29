@@ -16,7 +16,18 @@ function ClickToPlace({ onPick }: { onPick: (p: LatLng) => void }) {
 }
 
 /** Small map: tap anywhere to drop (or move) the restaurant pin. */
-export default function LocationPicker({ value, onChange }: { value: LatLng | null; onChange: (p: LatLng) => void }) {
+export default function LocationPicker({
+  value,
+  onChange,
+  cuisine,
+  name,
+}: {
+  value: LatLng | null
+  onChange: (p: LatLng) => void
+  /** Optional: shows the same flag pin the restaurant will get on the map. */
+  cuisine?: string
+  name?: string
+}) {
   return (
     <div className="location-picker">
       <MapContainer center={value ? [value.lat, value.lng] : DEFAULT_CENTER} zoom={value ? 15 : 12}>
@@ -26,7 +37,7 @@ export default function LocationPicker({ value, onChange }: { value: LatLng | nu
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
         />
         <ClickToPlace onPick={onChange} />
-        {value && <Marker position={[value.lat, value.lng]} icon={restaurantMarkerIcon(true)} />}
+        {value && <Marker position={[value.lat, value.lng]} icon={restaurantMarkerIcon(true, cuisine, name)} />}
       </MapContainer>
     </div>
   )
