@@ -24,7 +24,20 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY)
 }
 
+/** True when a request failed without reaching the server (offline, network drop, server down). */
+export function isNetworkError(err: unknown) {
+  const axiosErr = err as AxiosError
+  return Boolean(axiosErr?.isAxiosError && !axiosErr.response)
+}
+
+export const OFFLINE_MESSAGE = "You're offline. Reconnect to the internet and try again."
+
 export function apiErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.') {
+  if (isNetworkError(err)) {
+    return typeof navigator !== 'undefined' && !navigator.onLine
+      ? OFFLINE_MESSAGE
+      : "Can't reach AD Bites right now. Check your connection and try again."
+  }
   const axiosErr = err as AxiosError<{ error?: string }>
   return axiosErr?.response?.data?.error || fallback
 }

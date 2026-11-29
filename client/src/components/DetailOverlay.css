@@ -5,6 +5,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding-top: env(safe-area-inset-top);
   background-color: var(--color-scrim);
   animation: detail-overlay-fade 0.18s ease-out;
 }

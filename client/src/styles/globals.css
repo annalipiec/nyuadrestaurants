@@ -13,6 +13,13 @@ body,
   height: 100%;
 }
 
+/* Installed app on notched phones (index.html uses viewport-fit=cover): keep everything clear of
+   the notch, rounded corners and home indicator. All env() values are 0 in a normal browser tab. */
+#root {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

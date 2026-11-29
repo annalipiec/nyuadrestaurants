@@ -4,6 +4,7 @@ import './RestaurantList.css'
 import { listRestaurants } from '../api/restaurants'
 import type { Restaurant } from '../api/types'
 import RestaurantRow from '../components/RestaurantRow'
+import LoadError from '../components/LoadError'
 
 /** The "Explore" tab: search + list, no map — see CLAUDE.md routing notes. */
 export default function ExploreListScreen() {
@@ -11,16 +12,22 @@ export default function ExploreListScreen() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     setLoading(true)
     const handle = setTimeout(() => {
       listRestaurants({ q: query || undefined })
-        .then(setRestaurants)
+        .then((list) => {
+          setRestaurants(list)
+          setFailed(false)
+        })
+        .catch(() => setFailed(true))
         .finally(() => setLoading(false))
     }, 250)
     return () => clearTimeout(handle)
-  }, [query])
+  }, [query, attempt])
 
   return (
     <div className="restaurant-list-screen">
@@ -36,7 +43,8 @@ export default function ExploreListScreen() {
       {loading && restaurants.length === 0 && (
         <p className="restaurant-list-screen__empty">Loading restaurants…</p>
       )}
-      {!loading && restaurants.length === 0 && (
+      {failed && !loading && <LoadError what="restaurants" onRetry={() => setAttempt((n) => n + 1)} />}
+      {!failed && !loading && restaurants.length === 0 && (
         <p className="restaurant-list-screen__empty">No restaurants match that search.</p>
       )}
 

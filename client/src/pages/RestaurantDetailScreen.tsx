@@ -11,7 +11,8 @@ import {
   ShareIcon,
 } from '../components/icons'
 import { addDish, addReview, getRestaurant, likeDish, listPhrases, type PhraseGroup } from '../api/restaurants'
-import { apiErrorMessage } from '../api/client'
+import { apiErrorMessage, isNetworkError } from '../api/client'
+import LoadError from '../components/LoadError'
 import { getShuttles } from '../api/shuttles'
 import type { ShuttleRoute } from '../api/types'
 import { stopSummary } from '../utils/shuttleTimes'
@@ -236,6 +237,8 @@ export default function RestaurantDetailScreen({ embedded = false }: { embedded?
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+  const [offlineError, setOfflineError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [showTipForm, setShowTipForm] = useState(false)
   const communityRef = useRef<HTMLElement>(null)
   const [showDishForm, setShowDishForm] = useState(false)
@@ -244,15 +247,17 @@ export default function RestaurantDetailScreen({ embedded = false }: { embedded?
     if (!id) return
     setLoading(true)
     setNotFound(false)
+    setOfflineError(false)
     getRestaurant(id)
       .then(({ restaurant, reviews }) => {
         setRestaurant(restaurant)
         setDishes(restaurant.dishes.map((d) => ({ ...d, liked: false })))
         setReviews(reviews)
       })
-      .catch(() => setNotFound(true))
+      // No response at all = offline / unreachable, not a missing restaurant.
+      .catch((err) => (isNetworkError(err) ? setOfflineError(true) : setNotFound(true)))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, attempt])
 
   async function toggleDish(dishId: number) {
     if (!user) {
@@ -291,6 +296,17 @@ export default function RestaurantDetailScreen({ embedded = false }: { embedded?
       </div>
     )
   }
+  if (offlineError) {
+    return (
+      <div className={embedded ? 'detail-screen detail-screen--embedded' : undefined}>
+        <LoadError what="this restaurant" onRetry={() => setAttempt((n) => n + 1)} />
+        <p className="detail-screen__state">
+          <Link to="/">Back to the map</Link>
+        </p>
+      </div>
+    )
+  }
+
   if (notFound || !restaurant) {
     return (
       <div className={embedded ? 'detail-screen detail-screen--embedded' : undefined}>

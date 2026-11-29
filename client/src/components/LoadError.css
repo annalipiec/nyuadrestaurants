@@ -1,0 +1,36 @@
+.load-error {
+  margin: 1.5rem auto;
+  max-width: 340px;
+  padding: 1.25rem 1rem;
+  border-radius: 16px;
+  background-color: var(--color-card);
+  text-align: center;
+}
+
+.load-error__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.load-error__text {
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.load-error__retry {
+  margin-top: 0.9rem;
+  min-height: var(--tap-target-min);
+  padding: 0 1.4rem;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--color-accent-strong);
+  color: var(--color-on-accent);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}

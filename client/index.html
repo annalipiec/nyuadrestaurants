@@ -4,8 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#44296e" />
+    <!-- viewport-fit=cover lets the app use the full screen on notched iPhones; the safe-area
+         padding in src/styles/globals.css keeps content clear of the notch and home indicator. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Keep in sync with theme_color in vite.config.ts's PWA manifest. -->
+    <meta name="theme-color" content="#57068c" />
+    <meta name="application-name" content="AD Bites" />
+    <!-- iOS home-screen app ("Add to Home Screen") -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AD Bites" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
       content="Discover affordable restaurants near NYU Abu Dhabi, with shuttle directions, must-try dishes, and community tips."

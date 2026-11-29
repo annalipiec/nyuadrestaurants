@@ -34,6 +34,7 @@ export default function LocationPicker({
         {/* Same Esri basemap as MapScreen — see the comment there for why not OSM tiles. */}
         <TileLayer
           attribution="Tiles &copy; Esri"
+          crossOrigin="anonymous"
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
         />
         <ClickToPlace onPick={onChange} />

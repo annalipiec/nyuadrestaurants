@@ -21,12 +21,16 @@ export default function MapScreen() {
   const [showShuttles, setShowShuttles] = useState(true)
 
   useEffect(() => {
-    listRestaurants().then(setRestaurants)
-    getShuttles().then(({ routes, stops, campus }) => {
-      setRoutes(routes)
-      setStops(stops)
-      setCampus(campus)
-    })
+    listRestaurants()
+      .then(setRestaurants)
+      .catch(() => {}) // offline with nothing saved: OfflineBanner explains, map still shows
+    getShuttles()
+      .then(({ routes, stops, campus }) => {
+        setRoutes(routes)
+        setStops(stops)
+        setCampus(campus)
+      })
+      .catch(() => {})
   }, [])
 
   return (
@@ -43,6 +47,7 @@ export default function MapScreen() {
         */}
         <TileLayer
           attribution="Tiles &copy; Esri"
+          crossOrigin="anonymous"
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
         />
 

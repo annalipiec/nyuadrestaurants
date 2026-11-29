@@ -17,6 +17,8 @@
   min-height: 0;
   max-height: 88vh;
   overflow-y: auto;
+  /* fixed-position sheet: clear the home indicator itself (it's outside #root's padding) */
+  padding-bottom: env(safe-area-inset-bottom);
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
   animation: detail-sheet-slide-up 0.2s ease-out;
@@ -516,4 +518,9 @@
   font-weight: 700;
   color: var(--color-accent);
   cursor: pointer;
+}
+
+.detail-screen__state a {
+  color: var(--color-accent);
+  font-weight: 700;
 }

@@ -235,12 +235,32 @@ than hardcoding `44px` in component styles.
 
 ## PWA setup
 
-- Configured via `vite-plugin-pwa` in `client/vite.config.ts`, `registerType: 'autoUpdate'`.
-- Manifest icons live in `client/public/`: `pwa-192x192.png`, `pwa-512x512.png`,
-  `maskable-512x512.png`, `apple-touch-icon.png`, `favicon.png` — the real "AD Bites" wordmark logo
-  (white text on `#44296e` purple), generated at each required size/safe-zone from the source artwork.
-  `theme_color`/`background_color` in the manifest and `index.html`'s `theme-color` meta tag are set
-  to that exact purple (`#44296e`) so there's no visible seam between the icon and the PWA chrome.
+Installable PWA via `vite-plugin-pwa` in `client/vite.config.ts` (`registerType: 'autoUpdate'`).
+
+- **Manifest**: name/short_name "AD Bites", `display: standalone`, `start_url`/`scope`/`id` `/`,
+  `theme_color: #57068c` (NYU violet), `background_color: #ffffff`. `index.html`'s `theme-color` meta
+  must match `theme_color`. The icons' own background is the logo purple `#44296e` (slightly different
+  from the theme violet; the splash screen is white with the icon on it).
+- **Icons** in `client/public/` — the real "AD Bites" wordmark (white on `#44296e`), not placeholders:
+  `pwa-192x192.png`, `pwa-512x512.png`, `maskable-512x512.png` (logo inside the central safe zone),
+  `apple-touch-icon.png` (180×180, linked from `index.html`), `favicon.png`. To replace the logo, swap
+  these files keeping the same names and sizes.
+- **iOS**: `index.html` sets `apple-mobile-web-app-capable`, `-title` "AD Bites", `-status-bar-style`
+  `default`, and `viewport-fit=cover`. Safe areas: `#root` is padded with `env(safe-area-inset-*)` in
+  `globals.css`; fixed-position UI outside `#root` (the detail sheet in `DetailOverlay`, the floating
+  offline pill) adds its own insets. Anything new with `position: fixed` must do the same.
+- **Service worker (Workbox, generateSW)**: precaches the app shell (`js, css, html, woff2, png, svg`
+  — fonts and bundled flag SVGs included, ~1.2 MB); client routes fall back to `index.html` offline
+  (`/api/*` excluded). Runtime caches: `ad-bites-data` = **NetworkFirst** (5 s timeout) for GET
+  `/api/restaurants`, `/api/restaurants/:id`, `/api/restaurants/cuisines`, `/api/shuttles`,
+  `/api/phrases` — personal/admin endpoints (`/mine`, `/admin`, `/auth`) are deliberately not cached;
+  `map-tiles` = **CacheFirst** for Esri tiles (400 max) — the `TileLayer`s use `crossOrigin` so these
+  are CORS responses, not opaque ones. Net effect: anything opened once works offline.
+- **Offline UX**: `OfflineBanner` (inline strip above the bottom nav on tab screens, floating pill
+  elsewhere; `hooks/useOnline.ts`), `LoadError` (friendly "You're offline" / retry card) on Explore,
+  Saved and the restaurant page when nothing is cached, and `apiErrorMessage()` turns network failures
+  into an offline message for forms. Testing tip: Playwright's `context.setOffline()` does **not** stop
+  service-worker fetches in Chromium — stop the servers too, or you'll get false passes.
 - `devOptions.enabled: true` so the service worker can be exercised in `npm run dev`, not just in
   builds/previews.
 - Screens live in `src/pages/`; see "Routing" above for the current set and how they connect to the
@@ -248,6 +268,9 @@ than hardcoding `44px` in component styles.
 
 ## Deployment (Vercel)
 
+- `vercel.json` `headers`: `sw.js`, `registerSW.js`, `manifest.webmanifest`, `index.html` →
+  `Cache-Control: no-cache` (so app updates reach installed users); hashed `/assets/*` → one-year
+  immutable.
 - Deployed as **one Vercel project with Root Directory = repo root** (not `client/`). Config is the
   root `vercel.json`: installs `client/` and `server/` deps separately, builds `client/` to
   `client/dist` (static), and rewrites `/api/*` to `api/index.js` — a serverless function that just

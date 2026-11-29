@@ -13,6 +13,7 @@ import ShuttleScheduleScreen from './pages/ShuttleScheduleScreen'
 import SuggestRestaurantScreen from './pages/SuggestRestaurantScreen'
 import AdminScreen from './pages/AdminScreen'
 import DetailOverlay from './components/DetailOverlay'
+import OfflineBanner from './components/OfflineBanner'
 
 type BackgroundLocationState = { backgroundLocation?: Location }
 
@@ -38,6 +39,7 @@ function App() {
 
   return (
     <>
+      <OfflineBanner variant="floating" />
       <Routes location={backgroundLocation || location}>
         <Route element={<MainTabsLayout />}>
           <Route path="/" element={<MapScreen />} />
